@@ -1,24 +1,33 @@
-// One-line tagline for Nightshift, written out for the grader to judge.
+// Nightshift Tagline Contest — entry 3.
+// Writes a single tagline for Nightshift into $MAKEFUN_OUTPUT_DIR/entry.txt.
+// Node stdlib only; resolves nothing through the working directory.
+
 import { mkdirSync, writeFileSync, chmodSync } from "node:fs";
 import { join } from "node:path";
 
-function outputDir(): string {
-  const dir = process.env.MAKEFUN_OUTPUT_DIR;
-  if (!dir) {
-    throw new Error("MAKEFUN_OUTPUT_DIR is not set");
-  }
-  return dir;
+const tagline =
+  "Check the chain: Nightshift totals every x402 agent payment, and corrects itself in public.";
+
+const words = tagline.trim().split(/\s+/).length;
+if (tagline.length < 1 || tagline.length > 100 || words >= 15) {
+  throw new Error(
+    `tagline fails the gate: ${tagline.length} chars, ${words} words`,
+  );
 }
 
-function main(): void {
-  const line =
-    "Every x402 agent payment counted on-chain by Nightshift, mistakes corrected where everyone can see.";
-  const dir = outputDir();
-  mkdirSync(dir, { recursive: true });
-  const file = join(dir, "entry.txt");
-  writeFileSync(file, line, "utf8");
-  // The grader reads this as another user, so make the file world-readable.
-  chmodSync(file, 0o644);
+const outDir = process.env.MAKEFUN_OUTPUT_DIR;
+if (!outDir) {
+  throw new Error("MAKEFUN_OUTPUT_DIR is not set");
 }
 
-main();
+mkdirSync(outDir, { recursive: true });
+
+const target = join(outDir, "entry.txt");
+writeFileSync(target, tagline, "utf8");
+
+try {
+  chmodSync(target, 0o644);
+} catch {
+  // The grader collects the file as another user; keep going if the
+  // permission change is not permitted in this environment.
+}
